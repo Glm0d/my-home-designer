@@ -20,12 +20,13 @@
 </aside><section class="viewer"><div class="stage" id="stage"></div><div class="hud"><span class="pill" id="modeLabel">وضع التصميم</span><span class="pill" id="selectedLabel">الصالة</span></div><div class="help" id="help">اسحب لتدوير المشهد · عجلة الماوس أو إصبعان للتقريب · اختر قطعة أثاث لتعديلها</div><div class="walkpad" id="walkpad"><div class="stick" id="stick"></div></div><div class="looktip" id="looktip">اسحب الشاشة لتغيير اتجاه النظر</div><div class="toast" id="toast"></div></section></div></div>
 <script type="module">
 import * as THREE from 'three';
+window.addEventListener('error',e=>{const t=document.querySelector('#toast');if(t){t.textContent='تعذر تشغيل محرك 3D: '+(e.message||'خطأ غير معروف');t.style.display='block'}});
+window.addEventListener('unhandledrejection',e=>{const t=document.querySelector('#toast');if(t){t.textContent='تعذر تحميل مكتبة 3D: '+String(e.reason||'خطأ شبكة');t.style.display='block'}});
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-import {RoomEnvironment} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
 const $=s=>document.querySelector(s),stage=$('#stage'),scene=new THREE.Scene();scene.background=new THREE.Color('#b9c4ca');scene.fog=new THREE.Fog('#b9c4ca',34,75);
 const camera=new THREE.PerspectiveCamera(55,1,.08,180);camera.position.set(16,16,23);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;stage.appendChild(renderer.domElement);
-const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;pmrem.dispose();
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;stage.appendChild(renderer.domElement);
+scene.environment=null;
 scene.add(new THREE.HemisphereLight(0xeaf3ff,0x756b5d,1.65));const sun=new THREE.DirectionalLight(0xffe8c8,3.1);sun.position.set(-12,22,14);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-25;sun.shadow.camera.right=25;sun.shadow.camera.top=30;sun.shadow.camera.bottom=-25;sun.shadow.bias=-.00015;scene.add(sun);
 const fill=new THREE.DirectionalLight(0xd5e5ff,.65);fill.position.set(16,10,-12);scene.add(fill);
 const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(5,0,10);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=2.4;controls.maxDistance=42;controls.maxPolarAngle=Math.PI*.49;
